@@ -1,0 +1,8 @@
+.block-container {padding-top: 3.5rem; padding-bottom: 2rem; max-width: 1450px;}
+.hero {background: linear-gradient(120deg,#29372F,#657754); padding: 26px 32px; border-radius: 16px; border-bottom: 5px solid #C58D54;}
+.hero h1 {color:#F6F3EA; font-size:clamp(26px,3vw,44px); line-height:1.12; margin: 8px 0; padding:0; font-weight:900;}
+.hero p {color:#E9DFC9; font-size:16px; margin:0;}
+.hero-label {color:#E8B45B; font-size:12px; font-weight:700; letter-spacing:2px;}
+[data-testid="stMetric"] {background:#FFFDF8; border:1px solid #DED9CC; border-top:4px solid #657754; border-radius:12px; padding:16px;}
+[data-testid="stMetricValue"] {font-weight:700; color:#29372F; font-size:clamp(19px,2vw,30px);}
+.stTabs [data-baseweb="tab"] {font-weight:600;}
