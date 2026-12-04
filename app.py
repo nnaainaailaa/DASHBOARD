@@ -1,45 +1,39 @@
 import streamlit as st
 from pathlib import Path
+st.set_page_config(page_title='Di Balik Harga Mobil Bekas',page_icon='🚗',layout='wide',initial_sidebar_state='expanded')
 from utilitas import baca_data
-from bagian import pasar, bivariat, multivariat, persiapan, pemodelan, keputusan
-
-st.set_page_config(page_title="Di Balik Harga Mobil Bekas", page_icon="🚗", layout="wide")
-ROOT = Path(__file__).resolve().parent
-st.markdown(f"<style>{(ROOT / 'style.css').read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
-
-try:
-    df = baca_data()
-except (FileNotFoundError, ValueError) as e:
-    st.error(f"Dataset belum bisa dibaca: {e}")
-    st.stop()
-
-kiri, kanan = st.columns([3, 2], vertical_alignment="center")
-with kiri:
-    st.markdown("""<div class="hero"><div class="hero-label">PENGANTAR SAINS DATA • KELOMPOK 10 • IPB</div><h1>DI BALIK HARGA<br>MOBIL BEKAS</h1><p>Eksplorasi hubungan harga dengan spesifikasi kendaraan dan pemodelan harga mobil bekas.</p></div>""", unsafe_allow_html=True)
-with kanan:
-    st.image(str(ROOT / "aset" / "mobil.svg"), width="stretch")
-
-menu = ["01. Gambaran Pasar", "02. Eksplorasi Harga", "03. Pengolahan dan Pemodelan", "04. Estimasi dan Rekomendasi"]
-halaman = st.segmented_control("Navigasi", menu, default=menu[0], selection_mode="single", width="stretch", label_visibility="collapsed", key="navigasi") or menu[0]
-
-if halaman == menu[0]:
-    pasar.tampilkan(df)
-elif halaman == menu[1]:
-    st.header("Eksplorasi Harga Mobil Bekas")
-    st.write("Mengungkap hubungan karakteristik kendaraan dengan harga.")
-    a,b,c,d = st.tabs(["Perbandingan Merek", "Mesin dan Jarak Tempuh", "Analisis Multivariat", "Peta Korelasi"])
-    with a: bivariat.merek(df)
-    with b: bivariat.spesifikasi(df)
-    with c: multivariat.gabungan(df)
-    with d: multivariat.korelasi(df)
-elif halaman == menu[2]:
-    st.header("Pengolahan Data dan Pemodelan")
-    a,b,c = st.tabs(["Persiapan Data", "Seleksi Variabel", "Evaluasi Model"])
-    with a: persiapan.audit(df)
-    with b: persiapan.seleksi()
-    with c: pemodelan.tampilkan()
+from bagian import pasar,bivariat,multivariat,persiapan,pemodelan,keputusan
+st.markdown('<style>'+ (Path(__file__).parent/'style.css').read_text(encoding='utf-8')+'</style>',unsafe_allow_html=True)
+df=baca_data()
+with st.sidebar:
+    st.markdown('<div class="side-brand"><div class="eyebrow">PANDUAN HARGA KENDARAAN</div><div class="brandmark">Di Balik Harga<br>Mobil Bekas.</div></div>',unsafe_allow_html=True)
+    st.markdown('<div class="side-label">NAVIGASI</div>',unsafe_allow_html=True)
+    if 'halaman_aktif' not in st.session_state: st.session_state.halaman_aktif='Beranda'
+    for nama,ikon in [('Beranda',':material/home:'),('Eksplorasi Harga',':material/bar_chart:'),('Estimasi & Pencarian',':material/directions_car:'),('Tentang Analisis',':material/info:')]:
+        if st.button(nama,icon=ikon,key='nav_'+nama,type='primary' if st.session_state.halaman_aktif==nama else 'secondary',width='stretch'):
+            st.session_state.halaman_aktif=nama
+            st.rerun()
+    halaman=st.session_state.halaman_aktif
+    st.markdown('<div class="side-rule"></div><div class="side-label">SUMBER DATA</div><div class="side-source">Carmudi</div><div class="side-note">Data penawaran, bukan harga transaksi.</div><div class="side-rule team-rule"></div><div class="side-label team-label">KELOMPOK 10</div><div class="side-source">Pengantar Sains Data</div><div class="side-note">IPB University · Proyek UAS</div>',unsafe_allow_html=True)
+    with st.expander('Anggota Kelompok',expanded=False):
+        for nama,nim in [('Chelsya Putri Ashari','M0401241039'),('Nabila Yola Zahrani','M0401241045'),('Rahel Joycelyn Hutagalung','M0401241050'),('Nur Annisa Hartanti Putri','M0401241051'),('Thoriq Ar Ridfi','M0401241057'),('Naa’ila Nur Musyaffa','M0401241097')]:
+            st.markdown(f'<div class="member">{nama}<small>{nim}</small></div>',unsafe_allow_html=True)
+if halaman=='Beranda': pasar.tampilkan(df)
+elif halaman=='Eksplorasi Harga':
+    st.markdown('<div class="eyebrow">02 / EKSPLORASI HARGA</div>',unsafe_allow_html=True)
+    st.title('Beda Mobil, Beda Harga.')
+    st.caption('Perbandingan harga berdasarkan merek, usia, jarak tempuh dan spesifikasi kendaraan.')
+    menu=st.segmented_control('Pilih perbandingan',['Antar merek','Spesifikasi','Adu spesifikasi','Detail statistik'],default='Antar merek',label_visibility='collapsed') or 'Antar merek'
+    if menu=='Antar merek': bivariat.merek(df)
+    elif menu=='Spesifikasi': bivariat.spesifikasi(df)
+    elif menu=='Adu spesifikasi': multivariat.gabungan(df)
+    else: multivariat.korelasi(df)
+elif halaman=='Estimasi & Pencarian': keputusan.tampilkan(df)
 else:
-    keputusan.tampilkan(df)
-
-st.divider()
-st.caption("Kelompok 10 • Pengantar Sains Data • IPB | Sumber: dataset Carmudi. Harga merupakan harga penawaran.")
+    st.markdown('<div class="eyebrow">04 / TENTANG ANALISIS</div>',unsafe_allow_html=True)
+    st.title('Di Balik Estimasi.')
+    st.caption('Pengolahan data, pemilihan variabel dan pengembangan model regresi (supervised learning).')
+    menu=st.segmented_control('Tahapan',['Persiapan data','Seleksi variabel','Evaluasi model'],default='Persiapan data',label_visibility='collapsed') or 'Persiapan data'
+    if menu=='Persiapan data': persiapan.audit(df)
+    elif menu=='Seleksi variabel': persiapan.seleksi()
+    else: pemodelan.tampilkan()
