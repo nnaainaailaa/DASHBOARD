@@ -16,6 +16,17 @@ def fmt_id(nilai, desimal=0):
     return f"{utama.replace(',', '.')},{pecahan}"
 
 
+def zona_harga(harga, batas_rendah, p25, p75):
+    if not harga:
+        return ('Masukkan harga penjual','Isi harga untuk melihat posisi penawaran.','#52647B','#FFFFFF')
+    if harga < batas_rendah:
+        return ('Zona Abu-abu','Harganya jauh lebih rendah dari penawaran pembanding. Pastikan angka tersebut harga penuh, bukan uang muka, dan cek kondisi mobil.','#52647B','#F1F5F9')
+    if harga < p25:
+        return ('Zona Hijau','Harganya lebih rendah dari sebagian besar pembanding. Tetap cek kondisi mobil dan riwayat servis sebelum membeli.','#227047','#E5F7EB')
+    if harga <= p75:
+        return ('Zona Biru','Harganya masih dalam rentang tengah pembanding. Kondisi dan kelengkapan mobil bisa jadi pertimbangan selanjutnya.','#176A9C','#E5F3FC')
+    return ('Zona Pink','Harganya lebih tinggi dari sebagian besar pembanding. Cek apakah kondisi dan kelengkapannya sepadan dengan harga tersebut.','#A52B7F','#FCE8F6')
+
 def kategori_kelas_mesin(row):
     if row.get("tipe_bahan_bakar") == "Electric":
         return "Mobil Listrik"
@@ -107,15 +118,9 @@ def tampilkan(df):
         tab_estimasi(df)
         return
     if menu == "Rekomendasi":
-        a,b=st.columns(2)
-        with a:
-            st.markdown("**Untuk pembeli**")
-            st.write("Siapkan anggaran, bandingkan mobil dengan tahun dan spesifikasi yang mirip, lalu cek kondisi, riwayat servis dan surat kendaraan.")
-        with b:
-            st.markdown("**Untuk penjual**")
-            st.write("Lihat harga penawaran mobil sejenis. Sesuaikan dengan kondisi dan kelengkapan mobil sebelum menentukan harga jual.")
-        st.markdown("**Kesimpulan**")
-        st.write("Merek, usia, jarak tempuh dan spesifikasi berkaitan dengan perbedaan harga. Data penawaran membantu mempersempit pilihan, tetapi tidak menentukan harga transaksi atau kondisi mobil.")
+        st.markdown("**Sebelum jual atau beli mobil**")
+        st.markdown('''<div class="advice-grid"><section class="advice-card"><h3 class="advice-blue">Untuk pembeli</h3><ul><li><b>Tentukan anggaran.</b> Sisakan dana untuk biaya tambahan.</li><li><b>Bandingkan mobil sejenis.</b> Perhatikan merek, tahun dan spesifikasi.</li><li><b>Perhatikan kilometer.</b> Kilometer rendah belum tentu menjamin kondisi baik.</li><li><b>Periksa mobil langsung.</b> Cek kondisi fisik, riwayat servis dan surat kendaraan.</li></ul></section><section class="advice-card"><h3 class="advice-pink">Untuk penjual</h3><ul><li><b>Cek harga pembanding.</b> Cari penawaran dengan spesifikasi yang mirip.</li><li><b>Sesuaikan dengan kondisi.</b> Pertimbangkan kelengkapan dan kondisi mobil.</li><li><b>Gunakan prediksi harga.</b> Jadikan referensi tambahan, bukan harga pasti.</li><li><b>Siapkan ruang negosiasi.</b> Harga penawaran bisa berbeda dari harga akhir.</li></ul></section></div>''',unsafe_allow_html=True)
+        st.markdown('''<section class="advice-card advice-summary"><h3>Kesimpulan</h3><ul><li>Harga mobil berkaitan dengan merek, usia, jarak tempuh dan spesifikasi.</li><li>Perbandingan lebih relevan untuk mobil dengan karakteristik yang mirip.</li><li>Data dan prediksi membantu mempersempit pilihan, tetapi bukan pengganti pemeriksaan mobil.</li></ul></section>''',unsafe_allow_html=True)
         return
     # =========================================================================
     # MENU 1: ESTIMASI & CEK HARGA PENJUAL
@@ -265,39 +270,30 @@ def tampilkan(df):
             nilai_jarum = float(harga_penjual) if harga_penjual > 0 else harga_acuan
             selisih = float(harga_penjual)-harga_acuan
             batas_ungu = p_min * .85
+            judul, narasi, warna_zona, latar_zona = zona_harga(harga_penjual, batas_ungu, p25, p75)
             batas_atas_meter = max(p75*1.45, nilai_jarum*1.15, 100.)
             a,b,c,d=st.columns(4)
-            a.metric("Harga penjual", f"Rp {fmt_id(harga_penjual)} jt" if harga_penjual else "Belum diisi")
-            b.metric("Harga tengah pembanding", f"Rp {fmt_id(harga_acuan)} jt")
-            c.metric("Kisaran tengah (50%)", f"Rp {fmt_id(p25)}–{fmt_id(p75)} jt")
-            d.metric("Selisih dari harga tengah", (f"{'+' if selisih>0 else '−' if selisih<0 else ''}Rp {fmt_id(abs(selisih))} jt" if harga_penjual else "—"))
+            a.metric("Harga penjual", f"Rp {fmt_id(harga_penjual,2)} jt" if harga_penjual else "Belum diisi")
+            b.metric("Harga tengah pembanding", f"Rp {fmt_id(harga_acuan,2)} jt")
+            c.metric("Kisaran tengah (50%)", f"Rp {fmt_id(p25,2)}–{fmt_id(p75,2)} jt")
+            d.metric("Selisih dari harga tengah", (f"{'+' if selisih>0 else '−' if selisih<0 else ''}Rp {fmt_id(abs(selisih),2)} jt" if harga_penjual else "—"))
             kiri,kanan=st.columns([1,1.25])
             with kiri:
-                fig=go.Figure(go.Indicator(mode="gauge+number",value=nilai_jarum,
-                    number={"prefix":"Rp ","suffix":" jt","font":{"size":22,"color":"#104C25"}},
-                    gauge={"axis":{"range":[0,batas_atas_meter],"tickformat":",.0f"},"bar":{"color":"#1455E9","thickness":.24},
-                    "steps":[{"range":[0,batas_ungu],"color":"#ECEEF6"},{"range":[batas_ungu,p25],"color":"#D0F2D7"},{"range":[p25,p75],"color":"#59A9DF"},{"range":[p75,batas_atas_meter],"color":"#ED50C1"}],
+                fig=go.Figure(go.Indicator(mode="gauge+number" if harga_penjual else "gauge",value=nilai_jarum,
+                    number={"prefix":"Rp ","suffix":" jt","valueformat":",.2f","font":{"size":22,"color":"#104C25"}},
+                    gauge={"axis":{"range":[0,batas_atas_meter],"tickformat":",.0f"},"bar":{"color":"#1455E9","thickness":.24 if harga_penjual else 0},
+                    "steps":[{"range":[0,batas_ungu],"color":"#CBD5E1"},{"range":[batas_ungu,p25],"color":"#D0F2D7"},{"range":[p25,p75],"color":"#59A9DF"},{"range":[p75,batas_atas_meter],"color":"#ED50C1"}],
                     "threshold":{"value":harga_acuan,"line":{"color":"#104C25","width":3},"thickness":.85}}))
                 fig.update_layout(height=175,margin=dict(l=26,r=26,t=12,b=12),paper_bgcolor="rgba(0,0,0,0)")
                 st.markdown("**Posisi harga mobil**")
                 st.plotly_chart(fig,theme=None,width="stretch",key="cek_meter_final",config={"displayModeBar":False})
-                st.markdown('<div class="result-note">Hijau muda: di bawah kisaran · Biru muda: kisaran tengah · Pink: di atas kisaran · Abu: jauh di bawah harga pembanding.</div>', unsafe_allow_html=True)
+                st.markdown('<div class="result-note">Zona abu-abu · Zona hijau · Zona biru · Zona pink. Garis hijau tua menandai harga tengah.</div>', unsafe_allow_html=True)
             with kanan:
-                if not harga_penjual:
-                    judul="Harga tengah mobil pembanding"; narasi="Masukkan harga dari penjual untuk melihat perbandingannya."
-                elif harga_penjual < batas_ungu:
-                    judul="Jauh di bawah harga pembanding"; narasi="Cek apakah harga itu harga tunai penuh, bukan uang muka. Periksa kondisi dan surat mobil sebelum transaksi."
-                elif harga_penjual < p25:
-                    judul="Di bawah kisaran tengah"; narasi="Ada lebih banyak penawaran yang harganya lebih tinggi. Tetap cek kondisi mobil dan riwayat servisnya."
-                elif harga_penjual <= p75:
-                    judul="Masih dalam kisaran pembanding"; narasi="Harganya masih berada dalam rentang tengah mobil pembanding. Kondisi dan kelengkapan mobil bisa jadi pertimbangan berikutnya."
-                else:
-                    judul="Di atas kisaran tengah"; narasi="Ada mobil pembanding yang ditawarkan lebih murah. Cek apakah kondisi atau kelengkapannya sepadan dengan selisih harga."
                 if harga_penjual:
-                    beda = f"Rp {fmt_id(abs(selisih),1)} juta {'lebih murah' if selisih<0 else 'lebih mahal'} dari harga tengah." if selisih else "Sama dengan harga tengah."
+                    beda = f"Rp {fmt_id(abs(selisih),2)} juta {'lebih murah' if selisih<0 else 'lebih mahal'} dari harga tengah." if selisih else "Sama dengan harga tengah."
                 else: beda=""
                 tambahan = " Pilih merek dan model untuk hasil yang lebih spesifik." if not pilih_merek or not pilih_model else ""
-                st.markdown(f'<div class="price-result"><strong>{judul}</strong><p>{beda} {narasi}</p><div class="result-note">Berdasarkan {len(pembanding)} mobil pembanding ({cakupan}). Kisaran tengah memuat 50% harga pembanding, bukan jaminan kondisi mobil atau harga transaksi.{tambahan}</div></div>',unsafe_allow_html=True)
+                st.markdown(f'<div class="price-result zone-result" style="--zone-color:{warna_zona};--zone-bg:{latar_zona}"><strong>{judul}</strong><p>{beda} {narasi}</p><div class="result-note">Berdasarkan {len(pembanding)} mobil pembanding ({cakupan}). Rentang tengah mencakup 50% harga pembanding. Ini bukan harga transaksi atau jaminan kondisi mobil.{tambahan}</div></div>',unsafe_allow_html=True)
             with st.expander(f"Lihat {fmt_id(len(pembanding))} mobil pembanding", expanded=False):
                 tabel_pembanding = pembanding.copy()
                 tabel_pembanding["Jarak tempuh (km)"] = tabel_pembanding["mileage_km"].apply(fmt_id)

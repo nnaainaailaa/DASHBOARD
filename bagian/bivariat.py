@@ -1,6 +1,7 @@
 import pandas as pd
 import streamlit as st
 import plotly.express as px
+import plotly.graph_objects as go
 from utilitas import WARNA,BBM,TRANS,angka,grafik,grup
 
 def bar(d,col,key):
@@ -19,8 +20,30 @@ def merek(df):
     t=q.loc[list(dict.fromkeys([m1,m2]+df.brand.value_counts().head(6).index.tolist()))].reset_index().sort_values('median')
     fig=px.bar(t,x='median',y='brand',orientation='h',text='median',hover_data=['size'],labels={'median':'Harga tengah (juta Rp)','brand':'Merek','size':'Penawaran'});fig.update_traces(marker_color=['#ED50C1' if k==m2 else '#1455E9' if k==m1 else '#59A9DF' for k in t.brand],texttemplate='%{x:,.1f}',textposition='auto');grafik(fig,'adu_chart',250)
     st.caption(f'{m1}: {int(x["size"])} penawaran · {m2}: {int(y["size"])} penawaran. Perbandingan belum menyamakan tahun atau spesifikasi.')
-    with st.expander('Distribusi harga dan perbandingan transmisi / bahan bakar'):
-        d=df[df.brand.isin([m1,m2])].copy();d['Transmisi']=d.transmisi.replace(TRANS);d['Bahan bakar']=d.tipe_bahan_bakar.replace(BBM);mode=st.selectbox('Bandingkan menurut',['Transmisi','Bahan bakar'],key='biv_mode');bar(d,mode,'biv_kat');grafik(px.box(d,x='brand',y='price_juta',log_y=True,labels={'brand':'Merek','price_juta':'Harga (juta Rp, skala log)'},color_discrete_sequence=WARNA),'biv_box',260)
+    d=df[df.brand.isin([m1,m2])].copy()
+    st.markdown('**Rentang harga antar merek**')
+    fig, ringkasan = rentang_harga(d, [m1,m2])
+    grafik(fig,'biv_range',230)
+    st.caption('Garis menunjukkan rentang tengah 50% harga; titik menunjukkan harga tengah.')
+    with st.expander('Rincian harga, transmisi dan bahan bakar'):
+        for nama,lo,med,hi,n in ringkasan:
+            st.caption(f'{nama}: Rp {angka(lo,1)}–{angka(hi,1)} juta · harga tengah Rp {angka(med,1)} juta · {n} penawaran.')
+        d['Transmisi']=d.transmisi.replace(TRANS);d['Bahan bakar']=d.tipe_bahan_bakar.replace(BBM)
+        mode=st.selectbox('Bandingkan menurut',['Transmisi','Bahan bakar'],key='biv_mode');bar(d,mode,'biv_kat')
+
+def rentang_harga(d, merek):
+    fig=go.Figure(); ringkasan=[]
+    for i,nama in enumerate(dict.fromkeys(merek)):
+        harga=d.loc[d.brand.eq(nama),'price_juta'].dropna()
+        if harga.empty: continue
+        lo,med,hi=map(float,harga.quantile([.25,.5,.75]))
+        warna=['#1455E9','#ED50C1'][i%2]
+        ringkasan.append((nama,lo,med,hi,len(harga)))
+        fig.add_trace(go.Scatter(x=[lo,hi],y=[nama,nama],mode='lines',line=dict(color=warna,width=13),opacity=.38,hoverinfo='skip',showlegend=False))
+        fig.add_trace(go.Scatter(x=[med],y=[nama],mode='markers+text',marker=dict(color=warna,size=13),text=[f'Rp {angka(med,1)} jt'],textposition='top center',cliponaxis=False,customdata=[[lo,hi,len(harga)]],hovertemplate='%{y}<br>Harga tengah: %{x:.1f} juta<br>Rentang: %{customdata[0]:.1f}–%{customdata[1]:.1f} juta<br>Penawaran: %{customdata[2]}<extra></extra>',showlegend=False))
+    fig.update_xaxes(title='Harga (juta Rp)',range=[0,max((r[3] for r in ringkasan),default=1)*1.12 or 1])
+    fig.update_yaxes(title=None,categoryorder='array',categoryarray=list(reversed(list(dict.fromkeys(merek)))),range=[-.55,max(len(ringkasan)-1,0)+.65],showgrid=False)
+    return fig,ringkasan
 
 def spesifikasi(df):
     a,b,c=st.columns(3);m=a.selectbox('Merek',['Semua']+sorted(df.brand.unique()),key='spek_m'); f=b.selectbox('Bahan bakar',['Semua']+list(BBM),format_func=lambda x:BBM.get(x,x),key='spek_f');d=df.copy()
