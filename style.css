@@ -124,3 +124,29 @@
 .finding-value{font-size:clamp(1.05rem,1.75vw,1.55rem);}
 .findings-note{background:#fff;border:1px solid var(--line);border-left:3px solid var(--royal);border-radius:9px;padding:12px 16px;line-height:1.55;color:var(--deep);font-size:.88rem;}
 .findings-note .result-note{border-top:1px solid var(--line);margin-top:8px!important;padding-top:8px!important;}
+
+/* Zone results and compact recommendation cards */
+.zone-result{background:var(--zone-bg);border-left-color:var(--zone-color);}
+.zone-result strong{color:var(--zone-color);font-size:1.15rem;}
+.advice-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;line-height:1.5;color:var(--deep);}
+.advice-card h3{margin:0 0 10px!important;padding:8px 12px!important;border-radius:6px;font-family:Arial,sans-serif!important;}
+.advice-card .advice-blue{background:#1455E9;color:#fff!important;}
+.advice-card .advice-pink{background:#A52B7F;color:#fff!important;}
+.advice-card ul{margin:0;padding-left:1.2rem;font-size:.88rem;}
+.advice-card li{margin:.35rem 0;line-height:1.5;}
+.advice-summary{margin-top:4px;border-left:3px solid var(--royal);}
+.advice-summary h3{padding:0!important;margin-bottom:5px!important;}
+
+/* Clear separation for chart notes, including the zone legend. */
+[data-testid="stMain"] [data-testid="stCaptionContainer"] { padding: 6px 0 10px !important; }
+[data-testid="stMain"] [data-testid="stCaptionContainer"] p { color:#52647B!important; line-height:1.6!important; margin:0!important; }
+[data-testid="stMain"] .result-note { padding-bottom:12px!important; line-height:1.6!important; }
+[data-testid="stMain"] .price-result .result-note, [data-testid="stMain"] .findings-note .result-note { padding-bottom:0!important; }
+
+/* Recommendations: shared grid stretches both cards to the same height. */
+.advice-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;margin:0 0 16px;padding:0;box-sizing:border-box;}
+.advice-grid > .advice-card {display:flex;flex-direction:column;min-width:0;margin:0;box-sizing:border-box;height:auto;}
+.advice-grid > .advice-card h3 {flex:none;}
+.advice-summary {margin-top:0!important;}
+@media(max-width:760px){.advice-grid{grid-template-columns:1fr;}}
+[data-testid="stMainBlockContainer"], .stMainBlockContainer, .block-container {padding-top:5rem!important;}
