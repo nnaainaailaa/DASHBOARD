@@ -280,11 +280,11 @@ def tampilkan(df):
             kiri,kanan=st.columns([1,1.25])
             with kiri:
                 fig=go.Figure(go.Indicator(mode="gauge+number" if harga_penjual else "gauge",value=nilai_jarum,
-                    number={"prefix":"Rp ","suffix":" jt","valueformat":",.2f","font":{"size":22,"color":"#104C25"}},
-                    gauge={"axis":{"range":[0,batas_atas_meter],"tickformat":",.0f"},"bar":{"color":"#1455E9","thickness":.24 if harga_penjual else 0},
+                    number={"prefix":"Rp ","suffix":" jt","valueformat":",.2~f","font":{"size":22,"color":"#104C25"}},
+                    gauge={"axis":{"range":[0,batas_atas_meter],"tickformat":",.0f","nticks":5,"tickfont":{"size":11}},"bar":{"color":"#1455E9","thickness":.24 if harga_penjual else 0},
                     "steps":[{"range":[0,batas_ungu],"color":"#CBD5E1"},{"range":[batas_ungu,p25],"color":"#D0F2D7"},{"range":[p25,p75],"color":"#59A9DF"},{"range":[p75,batas_atas_meter],"color":"#ED50C1"}],
-                    "threshold":{"value":harga_acuan,"line":{"color":"#104C25","width":3},"thickness":.85}}))
-                fig.update_layout(height=175,margin=dict(l=26,r=26,t=12,b=12),paper_bgcolor="rgba(0,0,0,0)")
+                    "threshold":{"value":harga_acuan,"line":{"color":"#104C25","width":3},"thickness":.85}},domain={"x":[.07,.93],"y":[.02,.86]}))
+                fig.update_layout(height=220,margin=dict(l=35,r=35,t=35,b=15),paper_bgcolor="rgba(0,0,0,0)",separators=",.")
                 st.markdown("**Posisi harga mobil**")
                 st.plotly_chart(fig,theme=None,width="stretch",key="cek_meter_final",config={"displayModeBar":False})
                 st.markdown('<div class="result-note">Zona abu-abu · Zona hijau · Zona biru · Zona pink. Garis hijau tua menandai harga tengah.</div>', unsafe_allow_html=True)
