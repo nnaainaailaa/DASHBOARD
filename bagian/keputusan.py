@@ -71,15 +71,15 @@ def tab_estimasi(df):
         kursi=c2.selectbox('Jumlah kursi',sorted(q.kapasitas_kursi.unique()),key='est_kursi');velg=c3.selectbox('Velg (inci)',sorted(q.velg_depan_inci.unique()),key='est_velg');st.caption('Pilihan berasal dari data merek dan bahan bakar terpilih. Pastikan spesifikasi sesuai mobil Anda.')
     ref=dict(zip(FITUR,[m,y,km,tr,f,cc,kursi,velg]));
     with b:
-        st.markdown('**Hasil prediksi Random Forest**')
+        st.markdown(f"**Hasil prediksi {hasil_model()['model_terbaik']}**")
         try: harga=float(model().predict(pd.DataFrame([ref])[FITUR])[0]);
         except Exception:st.error('Model tidak dapat dimuat atau digunakan. Hubungi tim pemodelan.');return
         if not np.isfinite(harga) or harga<=0:st.warning('Model tidak menghasilkan harga yang layak ditampilkan.');return
-        st.metric('Perkiraan harga',rupiah_juta(harga));p=cari_pembanding(df,ref);st.caption(f"Rata-rata selisih perkiraan pada 244 data uji awal: {rupiah_juta(hasil_model()['evaluasi_testing_tanpa_overlap']['MAE'],1)}. Bukan batas kesalahan untuk mobil ini.")
+        st.metric('Perkiraan harga',rupiah_juta(harga));p=cari_pembanding(df,ref);st.caption(f"Rata-rata selisih perkiraan pada {hasil_model()['diagnostik']['jumlah_testing']} data uji: {rupiah_juta(hasil_model()['evaluasi_testing_tanpa_overlap']['MAE'],1)}. Bukan batas kesalahan untuk mobil ini.")
         if len(p)>=5:
             lo,hi=p.price_juta.quantile([.25,.75]);st.write(f'50% tengah harga {len(p)} kendaraan pembanding: **Rp {angka(lo)}–{angka(hi)} juta**.');st.caption('Kisaran pembanding bukan interval prediksi. Kemiripan dihitung dari spesifikasi, tidak dari harga.')
         else:st.info('Data pembanding terlalu sedikit untuk menyimpulkan kisaran harga.')
-        st.caption('Gunakan sebagai acuan awal. Kondisi fisik, riwayat servis, dan negosiasi belum diperhitungkan. Validasi model belum final.')
+        st.caption('Gunakan sebagai acuan awal. Kondisi fisik, riwayat servis, dan negosiasi belum diperhitungkan. Prediksi belum divalidasi pada data eksternal.')
         with st.expander('Lihat kendaraan pembanding'):tabel(p,'est_pb',200)
 
 

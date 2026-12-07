@@ -14,10 +14,10 @@ def temuan(df):
         ('02 · MEREK', '1 dari 4', 'Penawaran berasal dari Toyota', f'Ada {angka(top.get("Toyota",0))} penawaran Toyota, terbanyak dalam data Carmudi.', 'brand'),
         ('03 · PERBANDINGAN', f'{angka(med["Bmw"]/med["Daihatsu"],1)} kali', 'Beda merek, beda harga', f'Harga tengah BMW Rp{angka(med["Bmw"])} juta, sedangkan Daihatsu Rp{angka(med["Daihatsu"])} juta. Tahun dan spesifikasi belum disamakan.', 'compare'),
         ('04 · JARAK TEMPUH', 'Kilometer tinggi', 'Harga cenderung lebih rendah', 'Mobil dengan jarak tempuh lebih tinggi cenderung ditawarkan lebih murah. Kilometer rendah bukan jaminan kondisi baik.', 'km'),
-        ('05 · SPESIFIKASI', 'Bukan cuma merek', 'Mesin, velg dan tahun produksi', 'Ketiganya termasuk informasi penting bagi model prediksi awal, bukan bukti penyebab harga.', 'spec'),
-        ('06 · ESTIMASI', f'Rp{angka(mae,1)} juta', 'Rata-rata selisih perkiraan awal', 'Selisihnya masih cukup besar. Gunakan sebagai gambaran awal, lalu bandingkan dengan mobil yang mirip.', 'estimate')]
+        ('05 · SPESIFIKASI', 'Bukan cuma merek', 'Mesin, velg dan tahun produksi', 'Ketiganya termasuk informasi penting bagi model prediksi, bukan bukti penyebab harga.', 'spec'),
+        ('06 · ESTIMASI', f'Rp{angka(mae,1)} juta', 'Rata-rata selisih perkiraan', 'Selisihnya masih cukup besar. Gunakan sebagai gambaran awal, lalu bandingkan dengan mobil yang mirip.', 'estimate')]
     st.markdown('<div class="findings-grid">'+''.join(f'<article class="finding {style}"><small>{tag}</small><div class="finding-value">{value}</div><strong>{title}</strong><p>{body}</p></article>' for tag,value,title,body,style in cards)+'</div>',unsafe_allow_html=True)
-    st.markdown('<div class="findings-note"><strong>Catatan sebelum transaksi</strong> · Bandingkan harga mobil sejenis dan periksa kondisi kendaraan sebelum membeli atau menjual.<div class="result-note">Temuan berdasarkan seluruh data Carmudi, bukan hasil filter. Detail statistik dan keterbatasan validasi tersedia di Tentang Analisis.</div></div>',unsafe_allow_html=True)
+    st.markdown('<div class="findings-note"><strong>Sebelum menentukan pilihan</strong> · Harga murah belum tentu jadi pilihan terbaik. Bandingkan mobil dengan spesifikasi yang mirip dan pastikan kondisinya sesuai dengan harga yang ditawarkan.<div class="result-note">Seluruh temuan dirangkum dari 1.460 penawaran mobil bekas di Carmudi. Proses analisis selengkapnya tersedia di menu Tentang Analisis.</div></div>',unsafe_allow_html=True)
 
 def tampilkan(df):
     mode=st.segmented_control('Tampilan',['Gambaran pasar','Komposisi kendaraan','Jelajahi data','Temuan utama'],default='Gambaran pasar',label_visibility='collapsed') or 'Gambaran pasar'

@@ -6,12 +6,12 @@ from utilitas import hasil_model,angka,rupiah_juta,grafik,NAMA,WARNA
 def tampilkan():
     h=hasil_model();d=h['diagnostik'];ev=h['evaluasi_testing_tanpa_overlap']
     for c,k,v in zip(st.columns(2),['Model terpilih','Rata-rata selisih perkiraan awal'],[h['model_terbaik'],rupiah_juta(ev['MAE'],1)]):c.metric(k,v)
-    st.warning(f"Evaluasi awal: {d['testing_overlap_training']} dari {d['jumlah_testing']} baris uji identik dengan data latih. Angka utama dihitung dari 244 baris lainnya. Model masih perlu validasi ulang.")
-    st.caption('Random Forest memiliki MAE validasi silang terendah di antara tiga metode. Kesalahan masih cukup besar; estimasi hanya sebagai referensi awal.')
+    st.caption(f"Pengujian: {d['jumlah_testing']} penawaran · {d['testing_overlap_training']} baris dengan kombinasi prediktor identik di data latih. Pembagian dan validasi silang dilakukan berdasarkan kelompok spesifikasi.")
+    st.caption(f"{h['model_terbaik']} memiliki MAE validasi silang terendah di antara tiga metode. Estimasi hanya sebagai referensi awal.")
     cv=h['cv'].copy();cv['MAE (juta Rp)']=cv['CV MAE']/1e6
     imp=h['feature_importance'].copy();imp.Fitur=imp.Fitur.replace(NAMA);imp['Penurunan skor (juta Rp)']=imp['Penurunan Skor']/1e6
     grafik(px.bar(imp.sort_values('Penurunan Skor').tail(5),x='Penurunan skor (juta Rp)',y='Fitur',orientation='h',color_discrete_sequence=WARNA,title='Lima variabel penting dalam prediksi'),'model_imp',220,True)
-    st.caption('Kepentingan fitur dari evaluasi awal, bukan pengaruh sebab-akibat.')
+    st.caption('Kepentingan fitur dari data pengujian, bukan pengaruh sebab-akibat.')
     with st.expander('Perbandingan tiga metode dan kepentingan seluruh fitur'):
         a,b=st.columns(2)
         with a:grafik(px.bar(cv,x='MAE (juta Rp)',y='Model',orientation='h',color_discrete_sequence=WARNA,title='MAE validasi silang'),'model_cv',260,True)
