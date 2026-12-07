@@ -14,7 +14,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.model_selection import KFold, cross_validate
+from sklearn.model_selection import GroupKFold, GroupShuffleSplit, cross_validate
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
@@ -52,47 +52,49 @@ def metrik(y_asli, y_prediksi):
 
 
 def main():
-    train = pd.read_excel(DATA, sheet_name="Training")
-    test = pd.read_excel(DATA, sheet_name="Testing")
-    for nama, df in [("Training", train), ("Testing", test)]:
-        hilang = [c for c in FITUR + [TARGET] if c not in df.columns]
-        if hilang:
-            raise ValueError(f"Kolom tidak ditemukan pada sheet {nama}: {hilang}")
-        if df[TARGET].isna().any():
-            raise ValueError(f"Target price memiliki missing value pada sheet {nama}.")
-
-    # Duplikasi persis dihapus dari data latih agar tidak memberi bobot berlebih.
+    # Kelompokkan berdasarkan seluruh fitur model, tanpa harga.
+    data = pd.read_excel(DATA, sheet_name="Data_EDA")
+    data.loc[data["tipe_bahan_bakar"].eq("Electric"), "engine_cc_clean"] = 0
+    if data[TARGET].isna().any():
+        raise ValueError("Target kosong")
+    groups = pd.util.hash_pandas_object(data[FITUR], index=False)
+    tr, te = next(GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=42).split(data, groups=groups))
+    train, test = data.iloc[tr].copy(), data.iloc[te].copy()
+    train_groups, test_groups = groups.iloc[tr], groups.iloc[te]
+    assert not set(train_groups).intersection(test_groups)
     train_asli = len(train)
-    train = train.drop_duplicates(subset=FITUR + [TARGET]).copy()
-
-    # Tandai baris testing yang identik dengan baris training. Evaluasi utama tetap
-    # memakai seluruh sheet Testing sesuai rancangan; evaluasi bebas-overlap juga
-    # dilaporkan agar potensi kebocoran data terlihat transparan.
-    kunci = FITUR + [TARGET]
-    train_keys = set(map(tuple, train[kunci].astype(object).to_numpy()))
-    overlap = test[kunci].astype(object).apply(tuple, axis=1).isin(train_keys)
-    test_bersih = test.loc[~overlap].copy()
+    overlap = test_groups.isin(set(train_groups))
+    test_bersih = test.copy()
+    audit = {"baris_eda": len(data), "duplikat_seluruh_kolom": int(data.duplicated().sum()),
+             "baris_berulang_fitur_dan_harga": int(data.duplicated(FITUR+[TARGET]).sum()),
+             "jumlah_kelompok": int(groups.nunique()), "kelompok_training": int(train_groups.nunique()),
+             "kelompok_testing": int(test_groups.nunique())}
+    with pd.ExcelWriter(DATA, engine="openpyxl", mode="a", if_sheet_exists="replace") as writer:
+        train[[TARGET]+FITUR].to_excel(writer, sheet_name="Training", index=False)
+        test[[TARGET]+FITUR].to_excel(writer, sheet_name="Testing", index=False)
 
     model_dict = {
         "Linear Regression": LinearRegression(),
         "Random Forest": RandomForestRegressor(
             n_estimators=350, min_samples_leaf=2, random_state=42,
-            n_jobs=-1, max_features=0.9
+            n_jobs=2, max_features=0.9
         ),
         "Gradient Boosting": GradientBoostingRegressor(
             n_estimators=250, learning_rate=0.04, max_depth=2,
             loss="huber", random_state=42, subsample=0.9
         )
     }
-    cv = KFold(n_splits=5, shuffle=True, random_state=42)
+    cv = GroupKFold(n_splits=5)
+    for a, b in cv.split(train, groups=train_groups):
+        assert not set(train_groups.iloc[a]).intersection(train_groups.iloc[b])
     hasil_cv, pipelines = [], {}
     for nama, estimator in model_dict.items():
         pipe = buat_pipeline(estimator)
         skor = cross_validate(
-            pipe, train[FITUR], train[TARGET], cv=cv,
+            pipe, train[FITUR], train[TARGET], cv=cv, groups=train_groups,
             scoring={"mae": "neg_mean_absolute_error",
                      "rmse": "neg_root_mean_squared_error", "r2": "r2"},
-            n_jobs=-1, return_train_score=False
+            n_jobs=2, return_train_score=False
         )
         hasil_cv.append({
             "Model": nama,
@@ -117,7 +119,7 @@ def main():
     sumber_importance = test_bersih if len(test_bersih) >= 10 else test
     skor_importance = permutation_importance(
         terbaik, sumber_importance[FITUR], sumber_importance[TARGET],
-        n_repeats=8, random_state=42, scoring="neg_mean_absolute_error", n_jobs=-1
+        n_repeats=8, random_state=42, scoring="neg_mean_absolute_error", n_jobs=2
     )
     importance = pd.DataFrame({
         "Fitur": FITUR,
@@ -140,6 +142,7 @@ def main():
         }),
         "feature_importance": importance,
         "diagnostik": {
+            **audit,
             "jumlah_training_awal": int(train_asli),
             "duplikat_training_dihapus": int(train_asli-len(train)),
             "jumlah_training_model": int(len(train)),

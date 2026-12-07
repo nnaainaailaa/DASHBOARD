@@ -15,7 +15,7 @@ with st.sidebar:
             st.session_state.halaman_aktif=nama
             st.rerun()
     halaman=st.session_state.halaman_aktif
-    st.markdown('<div class="side-rule"></div><div class="side-label">SUMBER DATA</div><div class="side-source">Carmudi</div><div class="side-note">1.460 penawaran mobil bekas.</div><div class="side-rule team-rule"></div><div class="side-label team-label">KELOMPOK 10</div><div class="side-source">Pengantar Sains Data</div><div class="side-note">IPB University · Proyek UAS</div>',unsafe_allow_html=True)
+    st.markdown('<div class="side-rule"></div><div class="side-label">SUMBER DATA</div><div class="side-source">Carmudi</div><div class="side-note">1.460 penawaran mobil bekas</div><div class="side-rule team-rule"></div><div class="side-label team-label">KELOMPOK 10</div><div class="side-source">Pengantar Sains Data</div><div class="side-note">IPB University · Proyek UAS</div>',unsafe_allow_html=True)
     st.markdown('<div class="members-spacer"></div>',unsafe_allow_html=True)
     with st.expander('Anggota Kelompok',expanded=False):
         for nama,nim in [('Chelsya Putri Ashari','M0401241039'),('Nabila Yola Zahrani','M0401241045'),('Rahel Joycelyn Hutagalung','M0401241050'),('Nur Annisa Hartanti Putri','M0401241051'),('Thoriq Ar Ridfi','M0401241057'),('Naa’ila Nur Musyaffa','M0401241097')]:

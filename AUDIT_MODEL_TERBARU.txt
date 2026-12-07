@@ -1,0 +1,24 @@
+AUDIT PEMODELAN
+{
+  "baris_eda": 1460,
+  "duplikat_seluruh_kolom": 0,
+  "baris_berulang_fitur_dan_harga": 171,
+  "jumlah_kelompok": 979,
+  "kelompok_training": 783,
+  "kelompok_testing": 196,
+  "jumlah_training_awal": 1174,
+  "duplikat_training_dihapus": 0,
+  "jumlah_training_model": 1174,
+  "jumlah_testing": 286,
+  "testing_overlap_training": 0,
+  "jumlah_testing_tanpa_overlap": 286
+}
+
+            Model       CV MAE      CV RMSE    CV R²  Simpangan Baku MAE
+    Random Forest 9.111841e+07 2.849996e+08 0.769812        2.265434e+07
+Gradient Boosting 9.730352e+07 3.055615e+08 0.746185        2.124965e+07
+Linear Regression 1.884252e+08 4.619166e+08 0.453280        1.291021e+07
+
+Testing: {'MAE': 85097843.81408407, 'RMSE': 334113495.7313584, 'R2': 0.6939575984082493}
+
+Kelompok berdasarkan 8 prediktor (tanpa harga), seluruh observasi dipertahankan. Tidak tersedia ID kendaraan, sehingga kemiripan spesifikasi bukan bukti identitas kendaraan. Delapan fitur dipertahankan dari seleksi eksploratif awal seluruh data; belum ada seleksi ulang pada training/fold atau validasi eksternal.
